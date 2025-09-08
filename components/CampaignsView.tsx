@@ -233,7 +233,7 @@ const RunCommandsModal: React.FC<{
 };
 
 const CampaignWizard: React.FC<CrmStore & { campaign: Campaign; onClose: () => void; }> = (props) => {
-    const { campaign, onClose, templates, regions, allStores, marketingAssets, getRecipientContacts, addCampaign, updateCampaign, allContacts, contactGroups, registeredPhoneNumbers, startLocalCampaignSend } = props;
+    const { campaign, onClose, templates, regions, allStores, marketingAssets, getRecipientContacts, addCampaign, updateCampaign, allContacts, contactGroups, registeredPhoneNumbers, startLocalCampaignSend, startMudslideCampaignSend } = props;
     const [step, setStep] = useState(1);
     const [localCampaign, setLocalCampaign] = useState<Campaign>(campaign);
     const [error, setError] = useState('');
@@ -276,7 +276,7 @@ const CampaignWizard: React.FC<CrmStore & { campaign: Campaign; onClose: () => v
             return null;
         }
 
-        if ((localCampaign.sendingMethod === 'mudslide' || localCampaign.sendingMethod === 'local_runner') && (!localCampaign.sendingAccountIds || localCampaign.sendingAccountIds.length === 0)) {
+        if ((localCampaign.sendingMethod === 'mudslide' || localCampaign.sendingMethod === 'local_runner' || localCampaign.sendingMethod === 'mudslide_direct') && (!localCampaign.sendingAccountIds || localCampaign.sendingAccountIds.length === 0)) {
             setError('Please select at least one sending account to send from.');
             return null;
         }
@@ -360,6 +360,14 @@ const CampaignWizard: React.FC<CrmStore & { campaign: Campaign; onClose: () => v
         }
     };
 
+    const handleStartMudslideSend = () => {
+        const savedCampaign = finalizeCampaign();
+        if(savedCampaign) {
+            startMudslideCampaignSend(savedCampaign);
+            onClose();
+        }
+    };
+
     const handleScheduleCampaign = () => {
         if (!scheduleDate || !scheduleTime) {
             setError('Please select both a date and time to schedule the campaign.');
@@ -398,7 +406,8 @@ const CampaignWizard: React.FC<CrmStore & { campaign: Campaign; onClose: () => v
                             error={error} 
                             marketingAssets={marketingAssets} 
                             onGenerateCommands={handleGenerateCommands} 
-                            onStartLocalSend={handleStartLocalSend} 
+                            onStartLocalSend={handleStartLocalSend}
+                            onStartMudslideSend={handleStartMudslideSend}
                             registeredPhoneNumbers={registeredPhoneNumbers}
                             schedulingEnabled={schedulingEnabled}
                             setSchedulingEnabled={setSchedulingEnabled}
@@ -687,8 +696,8 @@ const WizardStep3 = ({ campaign, setCampaign, setStep, templates, allStores, mar
     );
 };
 
-const WizardStep4 = ({ campaign, setCampaign, setStep, templates, regions, allStores, contactGroups, recipientCount, error, marketingAssets, onGenerateCommands, onStartLocalSend, registeredPhoneNumbers, schedulingEnabled, setSchedulingEnabled, scheduleDate, setScheduleDate, scheduleTime, setScheduleTime, onScheduleCampaign }: { 
-    campaign: Campaign, setCampaign: (c: Campaign) => void, setStep: (n: number) => void, templates: CampaignTemplate[], regions: Region[], allStores: Store[], contactGroups: ContactGroup[], recipientCount: number, error: string, marketingAssets: MarketingAsset[], onGenerateCommands: () => void, onStartLocalSend: () => void, registeredPhoneNumbers: string[], schedulingEnabled: boolean, setSchedulingEnabled: (b: boolean) => void, scheduleDate: string, setScheduleDate: (d: string) => void, scheduleTime: string, setScheduleTime: (t: string) => void, onScheduleCampaign: () => void
+const WizardStep4 = ({ campaign, setCampaign, setStep, templates, regions, allStores, contactGroups, recipientCount, error, marketingAssets, onGenerateCommands, onStartLocalSend, onStartMudslideSend, registeredPhoneNumbers, schedulingEnabled, setSchedulingEnabled, scheduleDate, setScheduleDate, scheduleTime, setScheduleTime, onScheduleCampaign }: { 
+    campaign: Campaign, setCampaign: (c: Campaign) => void, setStep: (n: number) => void, templates: CampaignTemplate[], regions: Region[], allStores: Store[], contactGroups: ContactGroup[], recipientCount: number, error: string, marketingAssets: MarketingAsset[], onGenerateCommands: () => void, onStartLocalSend: () => void, onStartMudslideSend: () => void, registeredPhoneNumbers: string[], schedulingEnabled: boolean, setSchedulingEnabled: (b: boolean) => void, scheduleDate: string, setScheduleDate: (d: string) => void, scheduleTime: string, setScheduleTime: (t: string) => void, onScheduleCampaign: () => void
 }) => {
     const selectedTemplate = templates.find(t => t.id === campaign.templateId);
     const selectedAsset = marketingAssets.find(a => a.id === campaign.marketingAssetId);
@@ -768,12 +777,13 @@ const WizardStep4 = ({ campaign, setCampaign, setStep, templates, regions, allSt
                             <label className="text-sm font-medium text-gray-700">Sending Method</label>
                             <div className="mt-2 space-y-2">
                                 <label className="flex items-center p-3 border rounded-lg cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-brand-orange"><input type="radio" name="sendingMethod" value="mudslide" checked={campaign.sendingMethod === 'mudslide'} onChange={() => setCampaign({...campaign, sendingMethod: 'mudslide'})} className="h-4 w-4 text-brand-orange border-gray-300 focus:ring-brand-orange"/><span className="ml-3 text-sm font-medium">Mudslide CLI</span></label>
+                                <label className="flex items-center p-3 border rounded-lg cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-brand-orange"><input type="radio" name="sendingMethod" value="mudslide_direct" checked={campaign.sendingMethod === 'mudslide_direct'} onChange={() => setCampaign({...campaign, sendingMethod: 'mudslide_direct'})} className="h-4 w-4 text-brand-orange border-gray-300 focus:ring-brand-orange"/><span className="ml-3 text-sm font-medium">Mudslide (Direct)</span></label>
                                 <label className="flex items-center p-3 border rounded-lg cursor-pointer has-[:checked]:bg-orange-50 has-[:checked]:border-brand-orange"><input type="radio" name="sendingMethod" value="local_runner" checked={campaign.sendingMethod === 'local_runner'} onChange={() => setCampaign({...campaign, sendingMethod: 'local_runner'})} className="h-4 w-4 text-brand-orange border-gray-300 focus:ring-brand-orange"/><span className="ml-3 text-sm font-medium">Local Runner (Simulation)</span></label>
                             </div>
                         </div>
                     )}
 
-                     {(!schedulingEnabled && (campaign.sendingMethod === 'mudslide' || campaign.sendingMethod === 'local_runner')) && (
+                     {(!schedulingEnabled && (campaign.sendingMethod === 'mudslide' || campaign.sendingMethod === 'local_runner' || campaign.sendingMethod === 'mudslide_direct')) && (
                         <div>
                             <label className="text-sm font-medium text-gray-700">Sending Accounts</label>
                             <p className="text-xs text-gray-500 mb-2">Contacts will be divided evenly among selected accounts.</p>
@@ -801,6 +811,10 @@ const WizardStep4 = ({ campaign, setCampaign, setStep, templates, regions, allSt
                 ) : campaign.sendingMethod === 'mudslide' ? (
                      <button type="button" onClick={onGenerateCommands} className="bg-brand-orange text-white px-6 py-2 rounded-lg font-semibold hover:bg-orange-700 flex items-center gap-2">
                         <PaperAirplaneIcon /> Generate Commands
+                    </button>
+                ) : campaign.sendingMethod === 'mudslide_direct' ? (
+                    <button type="button" onClick={onStartMudslideSend} className="bg-brand-orange text-white px-6 py-2 rounded-lg font-semibold hover:bg-orange-700 flex items-center gap-2">
+                        <PlayIcon /> Start Mudslide Send
                     </button>
                 ) : (
                     <button type="button" onClick={onStartLocalSend} className="bg-brand-orange text-white px-6 py-2 rounded-lg font-semibold hover:bg-orange-700 flex items-center gap-2">

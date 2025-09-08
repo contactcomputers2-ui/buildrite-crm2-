@@ -54,7 +54,7 @@ export interface Campaign {
     size: number;
     delay: number; // in minutes
   };
-  sendingMethod?: 'mudslide' | 'local_runner';
+  sendingMethod?: 'mudslide' | 'local_runner' | 'mudslide_direct';
   sendingAccountIds?: string[];
 }
 

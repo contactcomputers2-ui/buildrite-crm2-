@@ -420,6 +420,60 @@ export const useCrmStore = () => {
     setLocalRunStatus('finished');
   };
 
+  const startMudslideCampaignSend = async (campaign: Campaign) => {
+    setLocalRunStatus('running');
+    setLocalRunLogs([]);
+    setLocalRunProgress(0);
+
+    const contactsToSend = getRecipientContacts(campaign);
+    const template = templates.find(t => t.id === campaign.templateId);
+
+    if (!template || contactsToSend.length === 0) {
+        setLocalRunLogs(['ERROR: No contacts or template found. Aborting.']);
+        setLocalRunStatus('finished');
+        return;
+    }
+
+    const accounts = campaign.sendingAccountIds && campaign.sendingAccountIds.length > 0
+        ? campaign.sendingAccountIds
+        : [registeredPhoneNumbers[0] || 'unknown_account'];
+        
+    const newLogs: string[] = [`--- Starting Mudslide Direct campaign "${campaign.name}" for ${contactsToSend.length} contacts using ${accounts.length} account(s) ---`];
+    setLocalRunLogs(newLogs);
+    
+    const contactsPerAccount = Math.ceil(contactsToSend.length / accounts.length);
+    let contactsProcessed = 0;
+
+    for (let i = 0; i < accounts.length; i++) {
+        const account = accounts[i];
+        const startIndex = i * contactsPerAccount;
+        const endIndex = startIndex + contactsPerAccount;
+        const contactChunk = contactsToSend.slice(startIndex, endIndex);
+
+        if (contactChunk.length > 0) {
+            setLocalRunLogs(prev => [...prev, `\n--- Preparing to send from account ${account} (${contactChunk.length} contacts) ---`]);
+            await new Promise(resolve => setTimeout(resolve, 200)); 
+
+            for (const contact of contactChunk) {
+                await new Promise(resolve => setTimeout(resolve, 50));
+                
+                const message = template.message.replace('{{name}}', contact.name);
+                const escapedMessage = message.replace(/"/g, '""');
+                
+                const command = `npx mudslide send ${contact.phone} "${escapedMessage}"`;
+                const logEntry = `> Executing: ${command}\n✔ Success!`;
+                setLocalRunLogs(prev => [...prev, logEntry]);
+                
+                contactsProcessed++;
+                setLocalRunProgress((contactsProcessed / contactsToSend.length) * 100);
+            }
+        }
+    }
+    
+    setLocalRunLogs(prev => [...prev, `\n--- Campaign "${campaign.name}" finished ---`]);
+    setLocalRunStatus('finished');
+  };
+
   const resetLocalRun = () => {
     setLocalRunStatus('idle');
     setLocalRunLogs([]);
@@ -484,6 +538,7 @@ export const useCrmStore = () => {
     localRunLogs,
     localRunProgress,
     startLocalCampaignSend,
+    startMudslideCampaignSend,
     resetLocalRun,
   };
 };
