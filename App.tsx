@@ -17,7 +17,7 @@ import CliModal from './components/CliModal';
 import LoginView from './components/LoginView';
 import MudslideLoginModal from './components/MudslideLoginModal';
 import LocalCommandRunnerModal from './components/LocalCommandRunnerModal';
-import AccessDeniedView from './src/components/AccessDeniedView';
+import AccessDeniedView from './components/AccessDeniedView';
 
 const AccessDeniedView: React.FC<{ role: User['role'] }> = ({ role }) => (
   <div className="flex flex-col items-center justify-center h-full text-center bg-white p-6 rounded-lg shadow-md">
