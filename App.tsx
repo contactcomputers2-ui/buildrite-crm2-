@@ -45,7 +45,6 @@ const App: React.FC = () => {
   const renderView = () => {
     switch (currentView) {
       case 'dashboard':
-        // FIX: Removed unnecessary setCurrentView prop that was causing a type error.
         return <DashboardView {...crmStore} currentUser={currentUser} />;
       case 'stores':
         return <StoresView {...crmStore} currentUser={currentUser} />;
@@ -70,7 +69,6 @@ const App: React.FC = () => {
       case 'bot':
         return <BotView {...crmStore} currentUser={currentUser} />;
       default:
-        // FIX: Removed unnecessary setCurrentView prop that was causing a type error.
         return <DashboardView {...crmStore} currentUser={currentUser} />;
     }
   };
