@@ -1,9 +1,8 @@
-
 import React, { useMemo } from 'react';
 import type { CrmStore } from '../hooks/useCrmStore';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
-const StatCard: React.FC<{ title: string; value: string | number; icon: JSX.Element; }> = ({ title, value, icon }) => (
+const StatCard: React.FC<{ title: string; value: string | number; icon: React.ReactNode; }> = ({ title, value, icon }) => (
     <div className="bg-white p-5 rounded-lg shadow-md flex items-center space-x-4 border border-gray-200 hover:shadow-lg hover:border-brand-orange transition-all duration-300">
         <div className="bg-orange-50 p-3 rounded-lg">
             {icon}
