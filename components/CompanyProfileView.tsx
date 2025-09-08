@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import type { CrmStore } from '../hooks/useCrmStore';
 import type { CompanyProfile, User } from '../types';
+import PencilIcon from '../src/components/icons/PencilIcon';
+import LocationMarkerIcon from '../src/components/icons/LocationMarkerIcon';
+import PhoneIcon from '../src/components/icons/PhoneIcon';
+import MailIcon from '../src/components/icons/MailIcon';
+import GlobeIcon from '../src/components/icons/GlobeIcon';
+import SocialIcon from '../src/components/icons/SocialIcon';
 
 // Helper component for displaying info fields
 const InfoField: React.FC<{ label: string; value?: string; link?: string; icon: React.ReactNode; }> = ({ label, value, link, icon }) => (
@@ -136,18 +142,5 @@ const CompanyProfileView: React.FC<CrmStore> = ({ companyProfile, updateCompanyP
         </div>
     );
 };
-
-// --- ICONS ---
-const PencilIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172l7.586-7.586a2 2 0 000-2.828z" /><path fillRule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clipRule="evenodd" /></svg>;
-const LocationMarkerIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" /></svg>;
-const PhoneIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" /></svg>;
-const MailIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" /><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" /></svg>;
-const GlobeIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.527-1.973 6.002 6.002 0 011.912 2.706C15.988 8.45 16 9.225 16 10c0 .775-.012 1.55-.04 2.318a6.01 6.01 0 01-1.912 2.706A6.005 6.005 0 014 10c0-.775.012-1.55.04-2.318z" clipRule="evenodd" /></svg>;
-const SocialIcon: React.FC<{ type: 'twitter' | 'linkedin' | 'facebook' }> = ({ type }) => {
-    if (type === 'twitter') return <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.23 0h-21.35C.59 0 0 .59 0 1.325v21.35C0 23.41.59 24 1.325 24h20.46c.98 0 1.325-.59 1.325-1.325V1.325C24 .59 23.41 0 22.675 0zM7.06 20.45H3.53V9h3.53v11.45zM5.3 7.52c-1.11 0-2.01-.9-2.01-2.01s.9-2.01 2.01-2.01 2.01.9 2.01 2.01-.9 2.01-2.01 2.01zm15.15 12.93h-3.52V14.8c0-1.34-.02-3.07-1.87-3.07-1.87 0-2.16 1.46-2.16 2.97v5.75h-3.52V9h3.38v1.54h.05c.47-.88 1.62-1.82 3.33-1.82 3.56 0 4.22 2.34 4.22 5.38v6.35z"/></svg>;
-    if (type === 'linkedin') return <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.23 0h-21.35C.59 0 0 .59 0 1.325v21.35C0 23.41.59 24 1.325 24h20.46c.98 0 1.325-.59 1.325-1.325V1.325C24 .59 23.41 0 22.675 0zM7.06 20.45H3.53V9h3.53v11.45zM5.3 7.52c-1.11 0-2.01-.9-2.01-2.01s.9-2.01 2.01-2.01 2.01.9 2.01 2.01-.9 2.01-2.01 2.01zm15.15 12.93h-3.52V14.8c0-1.34-.02-3.07-1.87-3.07-1.87 0-2.16 1.46-2.16 2.97v5.75h-3.52V9h3.38v1.54h.05c.47-.88 1.62-1.82 3.33-1.82 3.56 0 4.22 2.34 4.22 5.38v6.35z"/></svg>;
-    if (type === 'facebook') return <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35C.59 0 0 .59 0 1.325v21.35C0 23.41.59 24 1.325 24h20.46c.98 0 1.325-.59 1.325-1.325V1.325C24 .59 23.41 0 22.675 0zM7.06 20.45H3.53V9h3.53v11.45zM5.3 7.52c-1.11 0-2.01-.9-2.01-2.01s.9-2.01 2.01-2.01 2.01.9 2.01 2.01-.9 2.01-2.01 2.01zm15.15 12.93h-3.52V14.8c0-1.34-.02-3.07-1.87-3.07-1.87 0-2.16 1.46-2.16 2.97v5.75h-3.52V9h3.38v1.54h.05c.47-.88 1.62-1.82 3.33-1.82 3.56 0 4.22 2.34 4.22 5.38v6.35z"/></svg>;
-    return null;
-}
 
 export default CompanyProfileView;
